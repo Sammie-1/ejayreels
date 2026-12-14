@@ -18,6 +18,13 @@ interface Props {
 
 const { title, description = site.description, preloadImage } = Astro.props;
 const fullTitle = title === site.name ? `${site.name}: wedding and event reels in Lagos and Oyo` : `${title} | ${site.name}`;
+
+// Link previews. Astro.site is the public address set in astro.config.mjs; without it (local
+// builds) the addresses fall back to the local one, which is fine for checking the tags.
+const base = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, base).href;
+const shareImage = new URL('/share.jpg', base).href;
+const shareAlt = 'Your event, cut into reels your guests replay. Three frames from ejayreels wedding clips.';
 ---
 
 <!doctype html>
@@ -35,13 +42,23 @@ const fullTitle = title === site.name ? `${site.name}: wedding and event reels i
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL('/share.jpg', Astro.site ?? Astro.url).href} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={shareAlt} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
