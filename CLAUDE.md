@@ -1,7 +1,7 @@
 # ejayreels website
 
 Astro static site for ejayreels, a team of wedding and event content videographers
-(Lagos, Ibadan, Oyo, Ilorin, Ogbomosho, Osun).
+(Lagos, Ibadan, Oyo, Ilorin, Ogbomosho, Ogun, Osun; five states: Lagos, Ogun, Oyo, Osun, Kwara).
 
 - **Design rules:** follow `UNVIBE.md` for every design or copy change, and run its audit and
   finish checklist before calling work done.

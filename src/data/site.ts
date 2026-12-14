@@ -1,13 +1,13 @@
 export const site = {
   name: 'ejayreels',
   description:
-    'Wedding and event content videographers covering Lagos, Ibadan, Oyo, Ilorin, Ogbomosho and Osun. Tell the team your date on WhatsApp and get a quote.',
+    'Wedding and event content videographers covering Lagos, Ibadan, Oyo, Ilorin, Ogbomosho, Ogun and Osun. Tell the team your date on WhatsApp and get a quote.',
   whatsapp: '2349046725927',
   phoneDisplay: '0904 672 5927',
   phoneHref: 'tel:+2349046725927',
   tiktok: 'https://www.tiktok.com/@ejayreels',
   instagram: 'https://www.instagram.com/ejayreels/',
-  cities: ['Lagos', 'Ibadan', 'Oyo', 'Ilorin', 'Ogbomosho', 'Osun'],
+  cities: ['Lagos', 'Ibadan', 'Oyo', 'Ilorin', 'Ogbomosho', 'Ogun', 'Osun'],
 };
 
 export const nav = [
