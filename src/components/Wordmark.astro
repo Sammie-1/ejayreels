@@ -1,27 +1,46 @@
 ---
-// Typeset stand-in for the logo on the social profiles (bold EJAY, small "Reels").
-// Swap for the original logo file when it arrives: public/logo.svg.
+// The brand logo, from public/logo.png (the artwork on a transparent ground). It is drawn as a
+// mask filled with the current text colour, so the one file is black on the page and off-white
+// on the black sections.
+interface Props {
+  /** Larger setting, for the menu and footer. */
+  large?: boolean;
+}
+
+const { large = false } = Astro.props;
 ---
 
-<span class="wordmark" aria-label="ejayreels"><span aria-hidden="true">EJAY</span><em aria-hidden="true">reels</em></span>
+<span class:list={['wordmark', { 'wordmark--large': large }]} role="img" aria-label="EJAY Reels"></span>
 
 <style>
   .wordmark {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.18em;
-    font-weight: 800;
-    font-size: var(--t-lg);
-    letter-spacing: 0.02em;
-    line-height: 1;
+    display: block;
+    height: 1.75rem;
+    aspect-ratio: 558 / 150;
+    background: currentColor;
+    -webkit-mask: url('/logo.png') center / contain no-repeat;
+    mask: url('/logo.png') center / contain no-repeat;
   }
 
-  em {
-    font-family: var(--font-display);
-    font-style: normal;
-    font-weight: 400;
-    font-size: 0.8em;
-    letter-spacing: 0;
-    color: var(--text-muted);
+  .wordmark--large {
+    height: 2.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .wordmark {
+      height: 2rem;
+    }
+
+    .wordmark--large {
+      height: 3rem;
+    }
+  }
+
+  /* Windows high-contrast mode removes backgrounds; keep the mark visible there. */
+  @media (forced-colors: active) {
+    .wordmark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 </style>

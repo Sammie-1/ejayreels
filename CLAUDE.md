@@ -25,3 +25,9 @@ Commands: `npm run dev`, `npm run build`, `npm run contrast`.
 - `scripts/samples/build_samples.py <download-dir> <site-dir> scripts/samples/spec.txt` makes the site files. Sound is always kept. A clip longer than 65 seconds becomes its first 30 seconds with a fade and is marked `excerpt: true`, so its caption links to the full video.
 - Burial covers: choose a calm frame (procession, pallbearers, the hall). No close-ups of people crying and no children.
 - Booking terms: a booking is confirmed only after the deposit is paid. The deposit amount is not published; it comes with the quote.
+
+## Logo and type
+
+- The logo is `public/logo.png` (the client's artwork on a transparent ground; the untouched original is in `source-clips/logo/`). `Wordmark.astro` draws it as a mask in the current text colour, so it works on the off-white page and the black sections.
+- Fonts: Gloock for headings and big figures, Atkinson Hyperlegible Next for everything else.
+- Phones use a full-screen menu (a `dialog` in `Header.astro`); from 768px up the links sit in the header.
