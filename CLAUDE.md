@@ -29,5 +29,5 @@ Commands: `npm run dev`, `npm run build`, `npm run contrast`.
 ## Logo and type
 
 - The logo is `public/logo.png` (the client's artwork on a transparent ground; the untouched original is in `source-clips/logo/`). `Wordmark.astro` draws it as a mask in the current text colour, so it works on the off-white page and the black sections.
-- Fonts: Gloock for headings and big figures, Atkinson Hyperlegible Next for everything else.
+- Fonts: DM Sans (bold, tight tracking) for headings and big figures, Inter for everything else. Both self-hosted variable fonts.
 - Phones use a full-screen menu (a `dialog` in `Header.astro`); from 768px up the links sit in the header.

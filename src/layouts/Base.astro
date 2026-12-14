@@ -1,8 +1,8 @@
 ---
-import '@fontsource/gloock/latin-400.css';
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
-import gloock from '@fontsource/gloock/files/gloock-latin-400-normal.woff2?url';
+import displayFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -36,7 +36,7 @@ const shareAlt = 'Your event, cut into reels your guests replay. Three frames fr
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3f4f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={gloock} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {preloadImage && <link rel="preload" href={preloadImage} as="image" type="image/webp" fetchpriority="high" />}
     <ClientRouter />
     <script is:inline>

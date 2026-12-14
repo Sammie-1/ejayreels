@@ -19,8 +19,9 @@
   --media-bg: #15181b;
 
   /* Type: one scale, in rem. */
-  --font-display: 'Gloock', 'Times New Roman', serif;
-  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-display: 'DM Sans Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --display-weight: 700;
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
   --t-base: 1.0625rem;
@@ -96,25 +97,26 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--t-display);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 h2 {
   font-size: var(--t-3xl);
   line-height: 1.08;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
 }
 
 h3 {
   font-size: var(--t-xl);
   line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 p,
