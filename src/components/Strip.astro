@@ -1,0 +1,65 @@
+---
+// A strip of frames from every clip, like footage laid on a timeline. It slides sideways as
+// the page scrolls past it. Where the browser cannot tie motion to scroll, or the visitor
+// has asked for less motion, it is a strip you swipe by hand. The whole strip is one link.
+import { clips, poster } from '../data/clips';
+---
+
+<a class="strip" href="/work/" aria-label="Open the reel wall">
+  <span class="strip__track">
+    {clips.map((clip) => <img src={poster(clip)} alt="" width="576" height="1024" loading="lazy" decoding="async" />)}
+  </span>
+</a>
+
+<style>
+  .strip {
+    display: block;
+    overflow-x: auto;
+    padding-block: var(--s-8);
+    scrollbar-width: none;
+  }
+
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .strip__track {
+    display: flex;
+    gap: var(--s-3);
+    width: max-content;
+    padding-inline: var(--gutter);
+  }
+
+  .strip img {
+    width: clamp(6.5rem, 15vw, 12rem);
+    height: auto;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: var(--r-frame);
+    background: var(--surface);
+  }
+
+  @keyframes strip-slide {
+    to {
+      transform: translateX(calc(100vw - 100%));
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .strip {
+        overflow-x: clip;
+      }
+
+      .strip__track {
+        animation: strip-slide linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+</style>

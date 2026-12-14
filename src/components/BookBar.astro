@@ -1,0 +1,74 @@
+---
+// Phones only. A booking bar at the thumb that slides up whenever the page's own booking
+// button is out of view, so the one action that matters is never more than a tap away and
+// never shown twice on the same screen. Not rendered on the booking page itself.
+const onBook = Astro.url.pathname.replace(/\/?$/, '/') === '/book/';
+---
+
+{
+  !onBook && (
+    <div class="bookbar ink" data-bookbar inert>
+      <a class="btn btn--primary" href="/book/">
+        Book on WhatsApp
+      </a>
+    </div>
+  )
+}
+
+<script>
+  let observer: IntersectionObserver | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect();
+    const bar = document.querySelector<HTMLElement>('[data-bookbar]');
+    if (!bar || !('IntersectionObserver' in window)) return;
+
+    const seen = new Set<Element>();
+    const sync = () => {
+      const show = seen.size === 0;
+      bar.classList.toggle('is-up', show);
+      bar.inert = !show;
+    };
+
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) seen.add(entry.target);
+        else seen.delete(entry.target);
+      }
+      sync();
+    });
+    document.querySelectorAll('main .btn--primary').forEach((button) => observer!.observe(button));
+  });
+</script>
+
+<style>
+  .bookbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    display: flex;
+    padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    transition: transform var(--reveal) var(--ease);
+  }
+
+  .bookbar:global(.is-up) {
+    transform: none;
+  }
+
+  .bookbar .btn {
+    flex: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .bookbar {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bookbar {
+      transition: none;
+    }
+  }
+</style>

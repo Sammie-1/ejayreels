@@ -1,0 +1,142 @@
+---
+import Wordmark from './Wordmark.astro';
+import { nav } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const onBook = path === '/book/';
+---
+
+<header class="header">
+  <div class="wrap header__row">
+    <a class="header__home" href="/" aria-label="ejayreels home" aria-current={path === '/' ? 'page' : undefined}>
+      <Wordmark />
+    </a>
+    <nav class="header__nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="btn btn--quiet header__book" href="/book/" aria-current={onBook ? 'page' : undefined}>
+      Book a shoot
+    </a>
+  </div>
+</header>
+
+<style>
+  /* Phones: one row, wordmark and three links. Booking lives in the bar at the thumb. */
+  .header {
+    background: var(--bg);
+  }
+
+  .header__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-2);
+  }
+
+  .header__home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .header__book {
+    display: none;
+    min-height: 2.75rem;
+    padding-inline: var(--s-4);
+  }
+
+  .header__nav ul {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .header__nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: var(--t-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  /* The underline draws in from the left on hover and stays for the current page. */
+  .header__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.5rem;
+    height: 2px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .header__nav a:hover,
+  .header__nav a[aria-current='page'] {
+    color: var(--text);
+  }
+
+  .header__nav a:hover::after,
+  .header__nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  @media (min-width: 24rem) {
+    .header__nav ul {
+      gap: var(--s-6);
+    }
+
+    .header__nav a {
+      font-size: var(--t-base);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .header__row {
+      justify-content: flex-start;
+      gap: var(--s-12);
+      padding-block: var(--s-4);
+    }
+
+    .header__nav {
+      flex: 1;
+    }
+
+    .header__nav ul {
+      gap: var(--s-8);
+    }
+
+    .header__book {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header__nav a::after {
+      transition: none;
+    }
+  }
+</style>

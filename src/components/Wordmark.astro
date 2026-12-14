@@ -1,0 +1,27 @@
+---
+// Typeset stand-in for the logo on the social profiles (bold EJAY, small "Reels").
+// Swap for the original logo file when it arrives: public/logo.svg.
+---
+
+<span class="wordmark" aria-label="ejayreels"><span aria-hidden="true">EJAY</span><em aria-hidden="true">reels</em></span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.18em;
+    font-weight: 800;
+    font-size: var(--t-lg);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  em {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 0.8em;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+</style>

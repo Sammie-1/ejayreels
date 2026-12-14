@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+import Clip from '../components/Clip.astro';
+import Strip from '../components/Strip.astro';
+import { byId, clips, poster } from '../data/clips';
+import { services, site } from '../data/site';
+
+const lead = clips[0];
+const heroSide = [byId('7700494662208933140'), byId('7681961104137899284')];
+const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId('7552064261455973650'), byId('7525035460146564358')];
+---
+
+<Base title={site.name} preloadImage={poster(lead)}>
+  <section class="hero wrap">
+    <div class="hero__copy">
+      <h1 class="enter">Your event, <span class="trim">cut into reels</span> your guests replay.</h1>
+      <p class="lede enter" style="--i:1">
+        ejayreels is a team of content videographers covering weddings, church events and brand shoots across
+        Lagos, Ibadan, Oyo, Ilorin, Ogbomosho and Osun. One clip from a wedding reception has been watched <span class="nums">2.6</span> million times on TikTok.
+      </p>
+      <div class="hero__actions enter" style="--i:2">
+        <a class="btn btn--primary" href="/book/">Book on WhatsApp</a>
+        <a class="text-link" href="/work/">See the work</a>
+      </div>
+    </div>
+
+    <div class="hero__reels">
+      <div class="hero__lead enter" style="--i:2"><Clip clip={lead} eager /></div>
+      <div class="hero__side">
+        {heroSide.map((clip, i) => <div class="enter" style={`--i:${i + 3}`}><Clip clip={clip} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section ink">
+    <div class="wrap watched">
+      <div class="watched__intro stack reveal">
+        <h2>What people watched most</h2>
+        <p class="muted">
+          The view counts come straight from TikTok, where the account has <span class="nums">21,300</span> followers
+          and a million likes. Tap a clip to play it here.
+        </p>
+        <a class="text-link" href="/work/">Open the full reel wall</a>
+      </div>
+      <div class="watched__grid">
+        {watched.map((clip, i) => <div class="reveal" style={`--i:${i}`}><Clip clip={clip} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap covers">
+      <div class="stack reveal">
+        <h2>What the team covers</h2>
+        <p class="muted">
+          Every booking starts the same way: a date, a city and what the day is. The quote follows on WhatsApp.
+        </p>
+      </div>
+      <dl class="covers__list">
+        {
+          services.map((service, i) => (
+            <div class="covers__item reveal" style={`--i:${i % 2}`}>
+              <dt>
+                <a href={`/services/#${service.slug}`}>{service.name}</a>
+              </dt>
+              <dd class="muted">{service.covers.join(', ')}.</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <Strip />
+
+  <section class="section section--raised">
+    <div class="wrap closing reveal">
+      <h2>Have a date in mind?</h2>
+      <p class="lede">
+        Send the date, the city and the kind of event. The team replies on WhatsApp with availability and a quote,
+        and travels beyond {site.cities.at(-1)} when the event calls for it.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="/book/">Get a quote</a>
+        <a class="text-link" href="/book/?service=consultation">Ask for a free consultation call</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--s-8);
+    padding-block: var(--s-8) var(--s-16);
+  }
+
+  /* On a phone the footage should be in sight without scrolling, so the intro stays compact. */
+  .hero .lede {
+    font-size: var(--t-base);
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      gap: var(--s-12);
+      padding-block: var(--s-12) var(--s-16);
+    }
+
+    .hero .lede {
+      font-size: var(--t-lg);
+    }
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-6);
+    margin-top: var(--s-2);
+  }
+
+  .hero__reels {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: var(--s-4);
+    align-items: start;
+  }
+
+  .hero__side {
+    display: grid;
+    gap: var(--s-4);
+    padding-top: var(--s-12);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--s-16);
+      padding-block: var(--s-16) var(--s-24);
+    }
+
+    .hero__copy {
+      padding-top: var(--s-16);
+    }
+
+    .hero__reels {
+      gap: var(--s-6);
+    }
+
+    .hero__side {
+      gap: var(--s-6);
+      padding-top: var(--s-24);
+    }
+  }
+
+  .watched {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .watched__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-4);
+  }
+
+  .watched__grid > :global(:nth-child(even)) {
+    margin-top: var(--s-12);
+  }
+
+  @media (min-width: 64rem) {
+    .watched {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+      gap: var(--s-16);
+    }
+
+    .watched__intro {
+      position: sticky;
+      top: var(--s-24);
+      align-self: start;
+    }
+
+    .watched__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+  }
+
+  .covers {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .covers__list {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .covers__item dt {
+    font-family: var(--font-display);
+    font-size: var(--t-2xl);
+    line-height: 1.15;
+  }
+
+  .covers__item dt a {
+    display: inline-block;
+    padding-block: var(--s-2);
+    text-decoration: none;
+  }
+
+  .covers__item dt a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .covers__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-12) var(--s-16);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .covers {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+      gap: var(--s-16);
+    }
+  }
+
+  .closing {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .closing h2 {
+    font-size: var(--t-display);
+    line-height: 1;
+  }
+</style>

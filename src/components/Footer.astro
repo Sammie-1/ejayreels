@@ -1,0 +1,80 @@
+---
+import Wordmark from './Wordmark.astro';
+import { nav, site } from '../data/site';
+---
+
+<footer class="footer ink">
+  <div class="wrap footer__grid">
+    <div class="stack">
+      <Wordmark />
+      <p class="muted">
+        Wedding and event content videographers in {site.cities.slice(0, -1).join(', ')} and {site.cities.at(-1)}.
+        Available to travel.
+      </p>
+    </div>
+
+    <nav aria-label="Footer">
+      <h2 class="footer__title">Pages</h2>
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href="/book/">Book a shoot</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="footer__title">Reach the team</h2>
+      <ul>
+        <li><a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a></li>
+        <li><a class="nums" href={site.phoneHref}>{site.phoneDisplay}</a></li>
+        <li><a href={site.tiktok} rel="noopener">TikTok</a></li>
+        <li><a href={site.instagram} rel="noopener">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="small muted">© {new Date().getFullYear()} ejayreels. Clips shown with TikTok view counts read in December 2026.</p>
+  </div>
+</footer>
+
+<style>
+  /* Extra room at the bottom on phones so the booking bar never covers the last line. */
+  .footer {
+    padding-block: var(--s-16) var(--s-24);
+  }
+
+  .footer__grid {
+    display: grid;
+    gap: var(--s-12);
+    margin-bottom: var(--s-12);
+  }
+
+  .footer__title {
+    font-family: var(--font-body);
+    font-size: var(--t-base);
+    font-weight: 700;
+    letter-spacing: 0;
+    margin-bottom: var(--s-2);
+  }
+
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--text-muted);
+  }
+
+  .footer a:hover {
+    color: var(--text);
+  }
+
+  @media (min-width: 48rem) {
+    .footer {
+      padding-block: var(--s-16) var(--s-8);
+    }
+
+    .footer__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

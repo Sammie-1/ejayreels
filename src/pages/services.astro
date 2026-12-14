@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import Clip from '../components/Clip.astro';
+import { byId } from '../data/clips';
+import { services, site } from '../data/site';
+
+// Footage that shows the service, where a clip exists for it.
+const footage: Record<string, string> = {
+  wedding: '7681961104137899284',
+  'church-school': '7564723934340418823',
+};
+
+const steps = [
+  { title: 'Send the brief', text: 'Pick the kind of event, the date and the city on the booking page. It opens WhatsApp with the message already written.' },
+  { title: 'Get a quote', text: 'The team replies with availability and a price for your event, including travel if the venue is outside the usual cities.' },
+  { title: 'Hold the date', text: 'Once you agree the quote, your date is held and the team plans the coverage with you: timings, key people, the moments you cannot miss.' },
+  { title: 'The day', text: 'The team films through the event, close to the action and out of the way of your photographer and planner.' },
+  { title: 'Your reels', text: 'Edited vertical highlights arrive on your phone, sized for Instagram, TikTok and WhatsApp status.' },
+];
+
+const faqs = [
+  {
+    q: 'Where does ejayreels cover?',
+    a: `${site.cities.slice(0, -1).join(', ')} and ${site.cities.at(-1)} are home ground. The team also travels for events elsewhere; travel is added to the quote.`,
+  },
+  {
+    q: 'How much does it cost?',
+    a: 'It depends on the kind of event, how many days it runs, where it is and how many reels you want. Send the brief and you get one clear figure back on WhatsApp.',
+  },
+  {
+    q: 'Is this the same as a wedding videographer?',
+    a: 'No. A videographer makes the long film of the day. ejayreels makes short vertical highlights for social media, filmed for a phone screen. Many couples book both, and the team works alongside your photo and video crew.',
+  },
+  {
+    q: 'My traditional and white weddings are on different days. Is that one booking?',
+    a: 'Yes. Put the first date in the form and add the second in the notes. The quote covers both days.',
+  },
+  {
+    q: 'Can I talk to someone before I book?',
+    a: 'Yes. Choose “Free consultation call” on the booking page and the team arranges a time with you on WhatsApp.',
+  },
+];
+---
+
+<Base
+  title="Services"
+  description="What ejayreels covers: weddings, celebrations, church and school events, brand and fashion content, burials and public events. Get a quote on WhatsApp."
+>
+  <div class="wrap page-head enter">
+    <h1>Coverage for the day, reels for the week after</h1>
+    <p class="lede">
+      Six kinds of event, one way to book. Prices are quoted per event, so the figure you get is for your date,
+      your city and your guest list.
+    </p>
+  </div>
+
+  <div class="wrap services">
+    {
+      services.map((service) => (
+        <article class="service reveal" id={service.slug}>
+          <div class="service__head">
+            <h2>{service.name}</h2>
+            {footage[service.slug] && (
+              <div class="service__clip">
+                <Clip clip={byId(footage[service.slug])} />
+              </div>
+            )}
+          </div>
+          <div class="service__body stack">
+            <p>{service.summary}</p>
+            <ul class="service__covers muted">
+              {service.covers.map((item) => <li>{item}</li>)}
+            </ul>
+            <p>
+              <a class="btn btn--quiet" href={`/book/?service=${service.slug}`}>
+                Get a quote for {service.name.toLowerCase()}
+              </a>
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <section class="section ink">
+    <div class="wrap how">
+      <h2>How booking works</h2>
+      <ol class="how__steps">
+        {
+          steps.map((step, i) => (
+            <li class="reveal" style={`--i:${i}`}>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap how">
+      <h2>Questions people ask first</h2>
+      <div class="faq">
+        {
+          faqs.map((item) => (
+            <details>
+              <summary>{item.q}</summary>
+              <p class="muted">{item.a}</p>
+            </details>
+          ))
+        }
+        <p class="faq__cta"><a class="btn btn--primary" href="/book/">Book on WhatsApp</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .services {
+    display: grid;
+    gap: var(--s-16);
+    padding-bottom: var(--s-24);
+  }
+
+  .service {
+    display: grid;
+    gap: var(--s-4);
+    scroll-margin-top: var(--s-32);
+  }
+
+  .service h2 {
+    font-size: var(--t-2xl);
+  }
+
+  .service__head {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+
+  .service__clip {
+    max-width: 13rem;
+  }
+
+  .service__covers {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .service__covers li::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: var(--s-3);
+    vertical-align: 0.15em;
+    background: var(--text-muted);
+  }
+
+  @media (min-width: 60rem) {
+    .service {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: var(--s-16);
+    }
+  }
+
+  .how {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .how__steps {
+    display: grid;
+    gap: var(--s-8);
+    counter-reset: step;
+  }
+
+  .how__steps li {
+    counter-increment: step;
+  }
+
+  .how__steps h3::before {
+    content: counter(step) '. ';
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .how__steps p {
+    margin-top: var(--s-2);
+  }
+
+  @media (min-width: 60rem) {
+    .how {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: var(--s-16);
+    }
+  }
+
+  .faq details {
+    padding-block: var(--s-2);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 2.75rem;
+    font-size: var(--t-lg);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary::after {
+    content: '+';
+    font-size: var(--t-xl);
+    font-weight: 400;
+    color: var(--text-muted);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .faq details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .faq summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .faq details[open] p {
+    animation: rise 300ms var(--ease) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq details[open] p {
+      animation: none;
+    }
+  }
+
+  .faq details p {
+    padding-block: var(--s-2) var(--s-4);
+  }
+
+  .faq__cta {
+    margin-top: var(--s-8);
+  }
+</style>

@@ -1,0 +1,324 @@
+---
+import Base from '../layouts/Base.astro';
+import { consultation, services, site } from '../data/site';
+
+const options = [...services.map((s) => ({ slug: s.slug, name: s.name, brief: s.brief })), consultation];
+const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to ₦500,000', 'Over ₦500,000'];
+---
+
+<Base
+  title="Book a shoot"
+  description="Tell ejayreels your date, city and event. The form opens WhatsApp with your brief written out, ready to send."
+>
+  <div class="wrap page-head enter">
+    <h1>Tell the team about your date</h1>
+    <p class="lede">
+      Fill in what you know. The button opens WhatsApp with your brief written out, and nothing is sent until you
+      press send there.
+    </p>
+  </div>
+
+  <div class="wrap book">
+    <form class="form enter" style="--i:1" id="brief" novalidate data-whatsapp={site.whatsapp}>
+      <div class="field">
+        <label for="service">What do you need?</label>
+        <select id="service" name="service" required>
+          <option value="">Choose one</option>
+          {options.map((o) => <option value={o.slug} data-brief={o.brief}>{o.name}</option>)}
+        </select>
+        <p class="error" id="service-error" hidden>Choose the kind of event, or a consultation call.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="date">Event date</label>
+          <input id="date" name="date" type="date" required aria-describedby="date-hint" />
+          <p class="hint small muted" id="date-hint">For two-day weddings, give the first day here.</p>
+          <p class="error" id="date-error" hidden>Add the event date. A rough date is fine.</p>
+        </div>
+
+        <div class="field">
+          <label for="city">City</label>
+          <select id="city" name="city" required>
+            <option value="">Choose one</option>
+            {site.cities.map((c) => <option>{c}</option>)}
+            <option>Somewhere else</option>
+          </select>
+          <p class="error" id="city-error" hidden>Choose the city, or “Somewhere else”.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="venue">Venue or area <span class="muted">(optional)</span></label>
+        <input id="venue" name="venue" type="text" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="budget">Budget <span class="muted">(optional)</span></label>
+        <select id="budget" name="budget">
+          <option value="">Not sure yet</option>
+          {budgets.map((b) => <option>{b}</option>)}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="notes">Anything else? <span class="muted">(optional)</span></label>
+        <textarea id="notes" name="notes" rows="3" aria-describedby="notes-hint"></textarea>
+        <p class="hint small muted" id="notes-hint">A second date, guest count, moments you want filmed.</p>
+      </div>
+
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required />
+        <p class="error" id="name-error" hidden>Add your name so the team knows who is writing.</p>
+      </div>
+
+      <div class="form__send">
+        <button class="btn btn--primary" type="submit" id="send">Open WhatsApp with my brief</button>
+        <p class="small muted" id="sent" role="status"></p>
+      </div>
+    </form>
+
+    <aside class="preview enter" style="--i:2" aria-labelledby="preview-title">
+      <h2 id="preview-title">Your message</h2>
+      <p class="preview__bubble" id="preview">Hi ejayreels, I’d like a quote.</p>
+      <p class="small muted">
+        Rather talk first? Message <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a> directly or call <a class="nums" href={site.phoneHref}>{site.phoneDisplay}</a>.
+      </p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+  const form = document.getElementById('brief') as HTMLFormElement | null;
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = 'true';
+  const preview = document.getElementById('preview')!;
+  const send = document.getElementById('send') as HTMLButtonElement;
+  const sent = document.getElementById('sent')!;
+  const required = ['service', 'date', 'city', 'name'];
+
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+
+  // A service link such as /book/?service=wedding picks that service.
+  const wanted = new URLSearchParams(location.search).get('service');
+  if (wanted && [...(field('service') as HTMLSelectElement).options].some((o) => o.value === wanted)) {
+    field('service').value = wanted;
+  }
+
+  // The earliest date offered is today.
+  const today = new Date();
+  field('date').setAttribute('min', new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+
+  function niceDate(value: string) {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function message() {
+    const service = field('service') as HTMLSelectElement;
+    const chosen = service.selectedOptions[0];
+    const consult = service.value === 'consultation';
+    const lines = [consult ? 'Hi ejayreels, I’d like a free consultation call.' : 'Hi ejayreels, I’d like a quote.'];
+    if (service.value && !consult) lines.push(`Event: ${chosen.dataset.brief}`);
+    if (field('date').value) lines.push(`Date: ${niceDate(field('date').value)}`);
+    if (field('city').value) lines.push(`City: ${field('city').value}`);
+    if (field('venue').value.trim()) lines.push(`Venue: ${field('venue').value.trim()}`);
+    if (field('budget').value) lines.push(`Budget: ${field('budget').value}`);
+    if (field('notes').value.trim()) lines.push(`Notes: ${field('notes').value.trim()}`);
+    if (field('name').value.trim()) lines.push(`Name: ${field('name').value.trim()}`);
+    return lines.join('\n');
+  }
+
+  function check(name: string) {
+    const input = field(name);
+    const error = document.getElementById(`${name}-error`)!;
+    const ok = input.value.trim() !== '';
+    error.hidden = ok;
+    input.setAttribute('aria-invalid', String(!ok));
+    input.setAttribute('aria-errormessage', `${name}-error`);
+    return ok;
+  }
+
+  const update = () => {
+    const next = message();
+    if (next === preview.textContent) return;
+    preview.textContent = next;
+    // Restart the small settle animation so the change is noticed.
+    preview.classList.remove('is-fresh');
+    void preview.offsetWidth;
+    preview.classList.add('is-fresh');
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  required.forEach((name) => field(name).addEventListener('blur', () => check(name)));
+  update();
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const failed = required.filter((name) => !check(name));
+    if (failed.length) {
+      field(failed[0]).focus();
+      return;
+    }
+    const label = send.textContent;
+    send.disabled = true;
+    send.textContent = 'Opening WhatsApp…';
+    const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(message())}`;
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => {
+      send.disabled = false;
+      send.textContent = label;
+      sent.textContent = 'WhatsApp opened in a new tab with your brief. Press send there to reach the team.';
+    }, 1200);
+  });
+  });
+</script>
+
+<style>
+  .book {
+    display: grid;
+    gap: var(--s-16);
+    padding-bottom: var(--s-24);
+  }
+
+  .form {
+    display: grid;
+    gap: var(--s-6);
+    max-width: 40rem;
+  }
+
+  .field {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+
+  .field-row {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 36rem) {
+    .field-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  label {
+    font-weight: 700;
+  }
+
+  label .muted {
+    font-weight: 400;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--text-muted);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 2px;
+    border-color: var(--text);
+    border-radius: var(--r-control);
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .error {
+    color: var(--danger);
+    font-size: var(--t-sm);
+  }
+
+  .error::before {
+    content: 'Fix this: ';
+    font-weight: 700;
+  }
+
+  .form__send {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    margin-top: var(--s-2);
+  }
+
+  .form__send .btn {
+    min-width: 17.5rem;
+  }
+
+  .preview {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .preview h2 {
+    font-size: var(--t-xl);
+  }
+
+  .preview__bubble {
+    padding: var(--s-4) var(--s-6);
+    border-radius: var(--r-frame) var(--r-frame) 0 var(--r-frame);
+    background: var(--surface);
+    white-space: pre-wrap;
+    transform-origin: bottom right;
+    overflow-wrap: anywhere;
+    max-width: 28rem;
+  }
+
+  .preview__bubble:global(.is-fresh) {
+    animation: settle 220ms var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview__bubble:global(.is-fresh) {
+      animation: none;
+    }
+  }
+
+  .preview a {
+    display: inline-block;
+    padding-block: var(--s-3);
+  }
+
+  @media (min-width: 64rem) {
+    .book {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .preview {
+      position: sticky;
+      top: var(--s-24);
+      align-self: start;
+    }
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import Clip from '../components/Clip.astro';
+import { categories, clips, poster } from '../data/clips';
+---
+
+<Base
+  title="Work"
+  description="The most-watched ejayreels clips: weddings, celebrity weddings, school events and reunions. Tap to play."
+  preloadImage={poster(clips[0])}
+>
+  <div class="wrap page-head enter">
+    <h1>The reel wall</h1>
+    <p class="lede">
+      A short selection from the archive: the clips people watched most, in order of views. These few alone have been played more than <span class="nums">4.9</span> million times on TikTok.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Filter clips by type">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">All highlights</button>
+      {categories.map((c) => <button class="filter" type="button" data-filter={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <p class="sr-only" id="filter-status" aria-live="polite"></p>
+
+    <div class="wall" id="wall">
+      {clips.map((clip, i) => <div class="wall__item reveal" style={`--i:${i % 5}`}><Clip clip={clip} eager={i === 0} /></div>)}
+    </div>
+
+    <div class="archive reveal">
+      <h2>This is a selection, not the whole archive</h2>
+      <p class="muted">
+        The rest of the work, along with behind-the-scenes clips and client reviews, is on the two accounts below.
+      </p>
+      <div class="archive__links">
+        <a class="btn btn--quiet" href="https://www.tiktok.com/@ejayreels" rel="noopener">See everything on TikTok</a>
+        <a class="btn btn--quiet" href="https://www.instagram.com/ejayreels/" rel="noopener">See everything on Instagram</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap stack reveal">
+      <h2>Want your event on this wall?</h2>
+      <p><a class="btn btn--primary" href="/book/">Get a quote</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.wall__item');
+  const status = document.getElementById('filter-status');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter!;
+      items.forEach((item) => {
+        const match = filter === 'all' || item.querySelector('[data-category]')?.getAttribute('data-category') === filter;
+        item.hidden = !match;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      if (status) {
+        status.textContent =
+          filter === 'all'
+            ? 'Showing all highlights.'
+            : `Showing highlights from ${filter.toLowerCase()}.`;
+      }
+    });
+  });
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+  }
+
+  .filter {
+    min-height: 2.75rem;
+    padding: var(--s-2) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+  }
+
+  .filter:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .filter:active {
+    background: var(--surface-raised);
+  }
+
+  .filter[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-4);
+    margin-top: var(--s-8);
+  }
+
+  .wall__item[hidden] {
+    display: none;
+  }
+
+  /* The most-watched clip in view leads at double size. */
+  .wall__item:first-child {
+    grid-column: span 2;
+  }
+
+  .archive {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-16);
+  }
+
+  .archive h2 {
+    font-size: var(--t-2xl);
+    max-width: 22ch;
+  }
+
+  .archive__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  @media (min-width: 48rem) {
+    .wall {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-12) var(--s-6);
+    }
+
+    /* On wide screens every frame stays inside the viewport; rhythm comes from the stagger. */
+    .wall__item:first-child {
+      grid-column: auto;
+    }
+
+    .wall__item:nth-child(even) {
+      margin-top: var(--s-12);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .wall {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+</style>
