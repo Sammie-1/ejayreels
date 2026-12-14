@@ -68,7 +68,7 @@ function play(button: HTMLButtonElement) {
   if (!frame) return;
   stop();
 
-  const { clip: id, file, title = 'ejayreels clip' } = button.dataset;
+  const { clip: id, file, title = 'EJAYreels clip' } = button.dataset;
   let media: HTMLElement;
 
   if (file) {

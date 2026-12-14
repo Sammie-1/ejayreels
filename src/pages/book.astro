@@ -8,7 +8,7 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
 
 <Base
   title="Book a shoot"
-  description="Tell ejayreels your date, city and event. The form opens WhatsApp with your brief written out, ready to send."
+  description="Tell EJAYreels your date, city and event. The form opens WhatsApp with your brief written out, ready to send."
 >
   <div class="wrap page-head enter">
     <h1>Tell the team about your date</h1>
@@ -85,7 +85,7 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
 
     <aside class="preview enter" style="--i:2" aria-labelledby="preview-title">
       <h2 id="preview-title">Your message</h2>
-      <p class="preview__bubble" id="preview">Hi ejayreels, I’d like a quote.</p>
+      <p class="preview__bubble" id="preview">Hi EJAYreels, I’d like a quote.</p>
       <p class="small muted">
         Rather talk first? Message <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a> directly or call <a class="nums" href={site.phoneHref}>{site.phoneDisplay}</a>.
       </p>
@@ -130,7 +130,7 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
     const service = field('service') as HTMLSelectElement;
     const chosen = service.selectedOptions[0];
     const consult = service.value === 'consultation';
-    const lines = [consult ? 'Hi ejayreels, I’d like a free consultation call.' : 'Hi ejayreels, I’d like a quote.'];
+    const lines = [consult ? 'Hi EJAYreels, I’d like a free consultation call.' : 'Hi EJAYreels, I’d like a quote.'];
     if (service.value && !consult) lines.push(`Event: ${chosen.dataset.brief}`);
     if (field('date').value) lines.push(`Date: ${niceDate(field('date').value)}`);
     if (field('city').value) lines.push(`City: ${field('city').value}`);

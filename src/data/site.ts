@@ -1,5 +1,5 @@
 export const site = {
-  name: 'ejayreels',
+  name: 'EJAYreels',
   description:
     'Wedding and event content videographers covering Lagos, Ibadan, Oyo, Ilorin, Ogbomosho, Ogun and Osun. Tell the team your date on WhatsApp and get a quote.',
   whatsapp: '2349046725927',
