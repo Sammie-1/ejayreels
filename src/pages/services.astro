@@ -1,19 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import Clip from '../components/Clip.astro';
-import { byId } from '../data/clips';
-import { services, site } from '../data/site';
-
-// Footage that shows the service, where a clip exists for it.
-const footage: Record<string, string> = {
-  wedding: '7681961104137899284',
-  'church-school': '7564723934340418823',
-};
+import Samples from '../components/Samples.astro';
+import { formatSamples, serviceSamples } from '../data/samples';
+import { formats, services, site } from '../data/site';
 
 const steps = [
   { title: 'Send the brief', text: 'Pick the kind of event, the date and the city on the booking page. It opens WhatsApp with the message already written.' },
   { title: 'Get a quote', text: 'The team replies with availability and a price for your event, including travel if the venue is outside the usual cities.' },
-  { title: 'Hold the date', text: 'Once you agree the quote, your date is held and the team plans the coverage with you: timings, key people, the moments you cannot miss.' },
+  { title: 'Pay the deposit', text: 'Your date is confirmed only when the deposit is paid. Until then it stays open to other bookings. The quote tells you how much the deposit is.' },
+  { title: 'Plan the coverage', text: 'With the date confirmed, the team plans the day with you: timings, key people, the moments you cannot miss.' },
   { title: 'The day', text: 'The team films through the event, close to the action and out of the way of your photographer and planner.' },
   { title: 'Your reels', text: 'Edited vertical highlights arrive on your phone, sized for Instagram, TikTok and WhatsApp status.' },
 ];
@@ -26,6 +21,10 @@ const faqs = [
   {
     q: 'How much does it cost?',
     a: 'It depends on the kind of event, how many days it runs, where it is and how many reels you want. Send the brief and you get one clear figure back on WhatsApp.',
+  },
+  {
+    q: 'When is my booking confirmed?',
+    a: 'Only after the deposit is paid. A quote or a chat on WhatsApp does not hold the date, so another client can still book it until your deposit arrives. The deposit amount is in your quote.',
   },
   {
     q: 'Is this the same as a wedding videographer?',
@@ -44,43 +43,70 @@ const faqs = [
 
 <Base
   title="Services"
-  description="What ejayreels covers: weddings, celebrations, church and school events, brand and fashion content, burials and public events. Get a quote on WhatsApp."
+  description="What ejayreels covers, with video samples: weddings, celebrations, burials, church concerts, school events, brand and fashion content and public events."
 >
   <div class="wrap page-head enter">
     <h1>Coverage for the day, reels for the week after</h1>
     <p class="lede">
-      Six kinds of event, one way to book. Prices are quoted per event, so the figure you get is for your date,
-      your city and your guest list.
+      Seven kinds of event, each with samples you can play here. Prices are quoted per event, so the figure you
+      get is for your date, your city and your guest list.
     </p>
+    <nav class="jump" aria-label="Services on this page">
+      <ul role="list">
+        {services.map((service) => <li><a href={`#${service.slug}`}>{service.name}</a></li>)}
+        <li><a href="#formats">What you get back</a></li>
+      </ul>
+    </nav>
   </div>
 
   <div class="wrap services">
     {
       services.map((service) => (
         <article class="service reveal" id={service.slug}>
-          <div class="service__head">
-            <h2>{service.name}</h2>
-            {footage[service.slug] && (
-              <div class="service__clip">
-                <Clip clip={byId(footage[service.slug])} />
-              </div>
-            )}
-          </div>
           <div class="service__body stack">
+            <h2>{service.name}</h2>
             <p>{service.summary}</p>
-            <ul class="service__covers muted">
+            <ul class="service__covers muted" role="list">
               {service.covers.map((item) => <li>{item}</li>)}
             </ul>
-            <p>
+            <p class="service__cta">
               <a class="btn btn--quiet" href={`/book/?service=${service.slug}`}>
                 Get a quote for {service.name.toLowerCase()}
               </a>
             </p>
           </div>
+          <div class="service__samples">
+            <Samples clips={serviceSamples[service.slug] ?? []} label={`${service.name}: samples`} />
+          </div>
         </article>
       ))
     }
   </div>
+
+  <section class="section section--raised" id="formats">
+    <div class="wrap">
+      <div class="formats__intro stack reveal">
+        <h2>What you get back</h2>
+        <p class="muted">
+          One booking can produce several kinds of video. Say which ones you want in your brief and the quote
+          covers them.
+        </p>
+      </div>
+      <div class="formats">
+        {
+          formats.map((format, i) => (
+            <article class="format reveal" style={`--i:${i % 2}`}>
+              <div class="stack">
+                <h3>{format.name}</h3>
+                <p class="muted">{format.summary}</p>
+              </div>
+              <Samples clips={formatSamples[format.slug] ?? []} label={`${format.name}: samples`} />
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
   <section class="section ink">
     <div class="wrap how">
@@ -117,6 +143,30 @@ const faqs = [
 </Base>
 
 <style>
+  .jump {
+    margin-top: var(--s-8);
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-6);
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .jump a:hover {
+    color: var(--text);
+    text-decoration-thickness: 2px;
+  }
+
   .services {
     display: grid;
     gap: var(--s-16);
@@ -125,22 +175,16 @@ const faqs = [
 
   .service {
     display: grid;
-    gap: var(--s-4);
-    scroll-margin-top: var(--s-32);
+    gap: var(--s-8);
+    scroll-margin-top: var(--s-24);
   }
 
   .service h2 {
     font-size: var(--t-2xl);
   }
 
-  .service__head {
-    display: grid;
-    gap: var(--s-6);
-    align-content: start;
-  }
-
-  .service__clip {
-    max-width: 13rem;
+  .service__body p {
+    max-width: var(--measure);
   }
 
   .service__covers {
@@ -158,10 +202,89 @@ const faqs = [
     background: var(--text-muted);
   }
 
-  @media (min-width: 60rem) {
+  .service__samples {
+    min-width: 0;
+  }
+
+  /* Phones: what it is, what it covers, the samples, then the quote button. The text block
+     dissolves into the article's grid so the button can sit after the samples. */
+  @media (max-width: 63.99rem) {
     .service {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: var(--s-4);
+    }
+
+    .service__body {
+      display: contents;
+    }
+
+    .service__body > * {
+      margin-top: 0;
+    }
+
+    .service__samples {
+      order: 1;
+      margin-top: var(--s-4);
+    }
+
+    .service__cta {
+      order: 2;
+      margin-top: var(--s-2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .service {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
       gap: var(--s-16);
+      align-items: start;
+    }
+
+    /* Alternate sides so seven services do not read as seven identical rows. */
+    .service:nth-child(even) .service__body {
+      order: 2;
+    }
+
+    .service__body {
+      position: sticky;
+      top: var(--s-24);
+    }
+  }
+
+  #formats {
+    scroll-margin-top: var(--s-16);
+  }
+
+  .formats__intro {
+    max-width: var(--measure);
+  }
+
+  .formats {
+    display: grid;
+    gap: var(--s-16);
+    margin-top: var(--s-12);
+  }
+
+  .format {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .format h3 {
+    font-size: var(--t-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .formats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-16);
+      row-gap: var(--s-16);
+    }
+
+    .format {
+      grid-template-rows: subgrid;
+      grid-row: span 2;
     }
   }
 

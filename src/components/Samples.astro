@@ -1,0 +1,69 @@
+---
+import Clip from './Clip.astro';
+import type { Clip as ClipData } from '../data/clips';
+
+interface Props {
+  clips: ClipData[];
+  /** Names the row for screen readers, e.g. "Wedding samples". */
+  label: string;
+  /** Four across on wide screens instead of three. */
+  four?: boolean;
+}
+
+const { clips, label, four = false } = Astro.props;
+---
+
+<ul class:list={['samples', { 'samples--four': four }]} role="list" aria-label={label} tabindex={clips.length > 2 ? 0 : undefined}>
+  {
+    clips.map((clip) => (
+      <li>
+        <Clip clip={clip} compact />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Phones: a row to swipe, two clips and the edge of a third in view so it reads as a row.
+     Wider screens: all of them side by side. */
+  .samples {
+    --item: min(42vw, 11.5rem);
+    display: flex;
+    gap: var(--s-3);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .samples::-webkit-scrollbar {
+    display: none;
+  }
+
+  .samples:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .samples > li {
+    flex: 0 0 var(--item);
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 40rem) {
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-4);
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+
+    .samples--four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

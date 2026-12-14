@@ -1,12 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 import Clip from '../components/Clip.astro';
+import Samples from '../components/Samples.astro';
 import Strip from '../components/Strip.astro';
 import { byId, clips, poster } from '../data/clips';
+import { leadReview, reviews } from '../data/reviews';
+import { reviewReels } from '../data/samples';
 import { services, site } from '../data/site';
 
 const lead = clips[0];
 const heroSide = [byId('7700494662208933140'), byId('7681961104137899284')];
+// Achievements. View, like and follower counts are TikTok's own, read in December 2026.
+const record = [
+  { figure: '2.6 million', text: 'views on one wedding clip: the groomsmen taking on the MC.' },
+  { figure: '1.2 million', text: 'views on the reel from Zlatan and Davita’s wedding party.' },
+  { figure: 'Over 1 million', text: 'likes on TikTok, where 21,300 people follow the account.' },
+  {
+    figure: '2026',
+    text: 'A celebrity wedding, a company’s 20th anniversary, church programmes and several burials, all filmed this year.',
+  },
+  {
+    figure: '4 states',
+    text: 'Lagos, Oyo, Kwara and Osun are home ground, from Lagos up to Ilorin. The team travels for events elsewhere.',
+  },
+];
+
 const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId('7552064261455973650'), byId('7525035460146564358')];
 ---
 
@@ -36,14 +54,27 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
     </div>
   </section>
 
-  <section class="section ink">
+  <section class="section ink" id="record">
+    <div class="wrap record">
+      <div class="record__intro stack reveal">
+        <h2>What the work has done so far</h2>
+        <p class="muted">The view and like counts are TikTok’s own, read in December <span class="nums">2026</span>.</p>
+      </div>
+      <dl class="record__list">
+        {
+          record.map((item, i) => (
+            <div class="record__row reveal" style={`--i:${i}`}>
+              <dt class="nums">{item.figure}</dt>
+              <dd class="muted">{item.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
     <div class="wrap watched">
       <div class="watched__intro stack reveal">
-        <h2>What people watched most</h2>
-        <p class="muted">
-          The view counts come straight from TikTok, where the account has <span class="nums">21,300</span> followers
-          and a million likes. Tap a clip to play it here.
-        </p>
+        <h3>More of what people watched</h3>
+        <p class="muted">Tap a clip to play it here, with sound.</p>
         <a class="text-link" href="/work/">Open the full reel wall</a>
       </div>
       <div class="watched__grid">
@@ -72,6 +103,43 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
           ))
         }
       </dl>
+    </div>
+  </section>
+
+  <section class="section section--raised" id="reviews">
+    <div class="wrap said">
+      <div class="said__intro stack reveal">
+        <h2>What clients said when the videos arrived</h2>
+        <p class="muted">
+          Messages sent to the team on WhatsApp after delivery. The emoji are left out; the words are the clients’
+          own.
+        </p>
+      </div>
+      <div class="said__body">
+        <figure class="quote quote--lead reveal">
+          <blockquote>
+            {leadReview.lines.map((line, i) => <p>{i === 0 && '“'}{line}{i === leadReview.lines.length - 1 && '”'}</p>)}
+          </blockquote>
+          <figcaption>{leadReview.who}</figcaption>
+        </figure>
+        <div class="said__more">
+          {
+            reviews.map((review, n) => (
+              <figure class="quote reveal" style={`--i:${n}`}>
+                <blockquote>
+                  {review.lines.map((line, i) => <p>{i === 0 && '“'}{line}{i === review.lines.length - 1 && '”'}</p>)}
+                </blockquote>
+                <figcaption>{review.who}{review.about && <span class="muted">, {review.about}</span>}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        <div class="said__reels stack reveal">
+          <h3>Reviews as they came in</h3>
+          <p class="muted">Voice notes and messages from clients, as the team posted them on Instagram.</p>
+          <Samples clips={reviewReels} label="Client review reels" four />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -303,9 +371,47 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
     }
   }
 
+  .record {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .record__list {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .record__row {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .record__row dt {
+    font-family: var(--font-display);
+    font-size: var(--t-2xl);
+    line-height: 1.1;
+  }
+
+  .record__row dd {
+    max-width: 44ch;
+  }
+
+  @media (min-width: 40rem) {
+    .record__row {
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: baseline;
+    }
+  }
+
   .watched {
     display: grid;
     gap: var(--s-12);
+    margin-top: var(--s-24);
+  }
+
+  .watched__intro h3 {
+    font-size: var(--t-xl);
   }
 
   .watched__grid {
@@ -319,9 +425,18 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
   }
 
   @media (min-width: 64rem) {
-    .watched {
+    .record,
+    .watched,
+    .said {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
       gap: var(--s-16);
+    }
+
+    .record__intro,
+    .said__intro {
+      position: sticky;
+      top: var(--s-24);
+      align-self: start;
     }
 
     .watched__intro {
@@ -374,6 +489,80 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
     .covers {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
       gap: var(--s-16);
+    }
+  }
+
+  .said {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  /* minmax(0, 1fr) keeps the swipeable row of review reels from widening the column. */
+  .said__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-16);
+    min-width: 0;
+  }
+
+  /* Quotes are set in type alone: the opening mark hangs in the margin so the words line up. */
+  .quote {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .quote blockquote {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+
+  .quote blockquote p:first-child {
+    text-indent: -0.45em;
+  }
+
+  .quote figcaption {
+    font-weight: 700;
+  }
+
+  .quote figcaption .muted {
+    font-weight: 400;
+  }
+
+  .quote--lead blockquote {
+    gap: var(--s-6);
+    max-width: 46rem;
+  }
+
+  .quote--lead blockquote p:first-child {
+    font-family: var(--font-display);
+    font-size: var(--t-2xl);
+    line-height: 1.2;
+  }
+
+  .quote--lead blockquote p + p {
+    font-size: var(--t-lg);
+    max-width: var(--measure);
+  }
+
+  .said__more {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .said__reels h3 {
+    font-size: var(--t-xl);
+  }
+
+  .said__reels :global(.samples) {
+    margin-top: var(--s-6);
+  }
+
+  @media (min-width: 48rem) {
+    .said__more {
+      grid-template-columns: 1.3fr 1.1fr 0.8fr;
+      gap: var(--s-12);
     }
   }
 

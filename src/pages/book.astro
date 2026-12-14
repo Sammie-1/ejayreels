@@ -76,6 +76,10 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
       <div class="form__send">
         <button class="btn btn--primary" type="submit" id="send">Open WhatsApp with my brief</button>
         <p class="small muted" id="sent" role="status"></p>
+        <p class="small terms">
+          Sending this brief asks for a quote. It does not book the date. A booking is confirmed only after the
+          deposit in your quote is paid.
+        </p>
       </div>
     </form>
 
@@ -262,6 +266,10 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
   .error::before {
     content: 'Fix this: ';
     font-weight: 700;
+  }
+
+  .terms {
+    max-width: 34rem;
   }
 
   .form__send {

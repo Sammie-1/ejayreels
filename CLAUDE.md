@@ -17,3 +17,11 @@ Astro static site for ejayreels, a team of wedding and event content videographe
 - **Political work:** kept low-key. Listed only as "public events", never named or featured.
 
 Commands: `npm run dev`, `npm run build`, `npm run contrast`.
+
+## Samples on the services page
+
+- `src/data/samples.ts` maps each service and each kind of video to its sample clips, and lists the review reels. `src/data/reviews.ts` holds the written client reviews (clients' own words, emoji removed, typos fixed).
+- `scripts/samples/links.txt` is the list of TikTok and Instagram links the team supplied, by group. Downloads go to `source-clips/new/` (not committed) with yt-dlp.
+- `scripts/samples/build_samples.py <download-dir> <site-dir> scripts/samples/spec.txt` makes the site files. Sound is always kept. A clip longer than 65 seconds becomes its first 30 seconds with a fade and is marked `excerpt: true`, so its caption links to the full video.
+- Burial covers: choose a calm frame (procession, pallbearers, the hall). No close-ups of people crying and no children.
+- Booking terms: a booking is confirmed only after the deposit is paid. The deposit amount is not published; it comes with the quote.

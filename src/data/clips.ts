@@ -1,12 +1,17 @@
 export type Category = 'Weddings' | 'Celebrity weddings' | 'School and reunions';
 
 export interface Clip {
-  /** TikTok video id. */
+  /** TikTok video id, or the Instagram reel code when source is 'instagram'. */
   id: string;
   title: string;
-  category: Category;
-  /** View count on TikTok, read on 13 Dec 2026. */
-  views: string;
+  /** Where the original is posted. TikTok unless stated. */
+  source?: 'instagram';
+  /** Reel wall filter. Samples on the services page have none. */
+  category?: Category;
+  /** View count on TikTok, read on 13 Dec 2026. Instagram does not publish one. */
+  views?: string;
+  /** True when the site's file is the opening of a longer video. */
+  excerpt?: boolean;
   /** Optional local MP4 in public/clips/. When set, the site plays it instead of TikTok's player. */
   file?: string;
 }
@@ -28,5 +33,10 @@ export const clips: Clip[] = ([
 ] as Clip[]).map((clip) => ({ ...clip, file: `/clips/${clip.id}.mp4` }));
 
 export const poster = (clip: Clip) => `/covers/${clip.id}.webp`;
-export const tiktokUrl = (clip: Clip) => `https://www.tiktok.com/@ejayreels/video/${clip.id}`;
+export const sourceName = (clip: Clip) => (clip.source === 'instagram' ? 'Instagram' : 'TikTok');
+export const sourceUrl = (clip: Clip) =>
+  clip.source === 'instagram'
+    ? `https://www.instagram.com/reel/${clip.id}/`
+    : `https://www.tiktok.com/@ejayreels/video/${clip.id}`;
+
 export const byId = (id: string) => clips.find((c) => c.id === id)!;

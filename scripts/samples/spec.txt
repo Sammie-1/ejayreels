@@ -1,0 +1,53 @@
+# Extractor|id|cover_seconds
+# wedding
+Instagram|DdVnb25Cj88|11.7
+Instagram|DZ-jA3DCK8g|2.3
+Instagram|DeupmSlRRQB|17.9
+# celebration
+TikTok|7571746207425432839|13.8
+Instagram|DZPhekSi_hU|7.9
+Instagram|DfBp2L9IKlD|32.7
+# burial
+TikTok|7539171326225812752|117.8
+Instagram|DY6-NqsCLuf|47
+Instagram|Dcl4prHCnwp|85.8
+# church
+Instagram|DeZwrz6iXcK|23.9
+TikTok|7540369254177066256|76.6
+Instagram|DbYZI4xC0PX|40
+# school
+Instagram|DaLmktPiM5r|45
+TikTok|7709777440444255509|25
+# brand
+TikTok|7599936404189187349|5.4
+TikTok|7602918697673461013|28
+TikTok|7661164526905183508|8.3
+# public
+Instagram|DeryebYxifw|47
+# highlights
+Instagram|DZ73sTYiLif|38.3
+# reels
+Instagram|DaBDErnizno|11
+Instagram|DdlQQCOCJiM|20.6
+TikTok|7686886411265379604|15.8
+# bts
+Instagram|DgKIds3x1wW|8.6
+Instagram|Dfj8xnPRWq1|2.9
+Instagram|DS4QbPOAhQN|15.9
+# transitions
+Instagram|De05WqyxBNF|12.5
+Instagram|Dfc6lAQx57A|9.2
+Instagram|DUz0quigqRE|24
+# decoration
+Instagram|De8qEwOxenl|30.4
+Instagram|DS9eexhgpQ-|2.9
+Instagram|DSnfkxojMMc|57.6
+# brand-content
+Instagram|Dd3nWlsCz8z|24
+TikTok|7671904391615483156|17.2
+Instagram|DV-jjRAArSI|33
+# reviews
+Instagram|DNP3NE3ibhP|8
+Instagram|DOoxsuDAtvt|6
+Instagram|DZxeBFCinHf|6
+Instagram|DcnrZWEiJHO|5
