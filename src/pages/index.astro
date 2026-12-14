@@ -24,10 +24,14 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
       </div>
     </div>
 
-    <div class="hero__reels">
-      <div class="hero__lead enter" style="--i:2"><Clip clip={lead} eager /></div>
-      <div class="hero__side">
-        {heroSide.map((clip, i) => <div class="enter" style={`--i:${i + 3}`}><Clip clip={clip} /></div>)}
+    <div class="hero__stage enter" style="--i:2">
+      <div class="hero__reels" data-slider tabindex="0" role="group" aria-label="Most-watched clips. Swipe to see more.">
+        <div class="hero__card hero__card--lead is-active" data-card><Clip clip={lead} eager /></div>
+        {heroSide.map((clip) => <div class="hero__card" data-card><Clip clip={clip} /></div>)}
+      </div>
+      <div class="hero__dots" aria-hidden="true">
+        <span class="is-active"></span>
+        {heroSide.map(() => <span></span>)}
       </div>
     </div>
   </section>
@@ -88,6 +92,54 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
   </section>
 </Base>
 
+<script>
+  // Hero slider: marks the card nearest the middle as the active one, and brings a
+  // neighbouring card to the middle when it is tapped instead of playing it straight away.
+  let observer: IntersectionObserver | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect();
+    const slider = document.querySelector<HTMLElement>('[data-slider]');
+    if (!slider) return;
+    const cards = [...slider.querySelectorAll<HTMLElement>('[data-card]')];
+    const dots = [...document.querySelectorAll<HTMLElement>('.hero__dots span')];
+    const sliding = () => getComputedStyle(slider).display === 'flex';
+
+    const activate = (card: HTMLElement) => {
+      cards.forEach((c, i) => {
+        c.classList.toggle('is-active', c === card);
+        dots[i]?.classList.toggle('is-active', c === card);
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (hit) activate(hit.target as HTMLElement);
+        },
+        { root: slider, rootMargin: '0px -30% 0px -30%', threshold: [0.5, 0.9] },
+      );
+      cards.forEach((card) => observer!.observe(card));
+    }
+
+    if (slider.dataset.ready) return;
+    slider.dataset.ready = 'true';
+    slider.addEventListener(
+      'click',
+      (event) => {
+        const card = (event.target as HTMLElement).closest<HTMLElement>('[data-card]');
+        if (!card || !sliding() || card.classList.contains('is-active')) return;
+        if (!(event.target as HTMLElement).closest('button[data-clip]')) return;
+        event.stopPropagation();
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      },
+      true,
+    );
+  });
+</script>
+
 <style>
   .hero {
     display: grid;
@@ -125,22 +177,82 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
     margin-top: var(--s-2);
   }
 
+  /* Phones and tablets: the three clips are a slider. The card in the middle stands forward
+     at full size; its neighbours sit back, smaller and dimmer, until they are swiped in. */
+  .hero__stage {
+    min-width: 0;
+  }
+
   .hero__reels {
-    display: grid;
-    grid-template-columns: 1.55fr 1fr;
-    gap: var(--s-4);
-    align-items: start;
+    --card: min(64vw, 19rem);
+    display: flex;
+    gap: var(--s-3);
+    margin-inline: calc(var(--gutter) * -1);
+    padding: var(--s-2) calc((100% - var(--card)) / 2 + var(--gutter));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
 
-  .hero__side {
-    display: grid;
-    gap: var(--s-4);
-    padding-top: var(--s-12);
+  .hero__reels::-webkit-scrollbar {
+    display: none;
   }
 
-  @media (min-width: 64rem) {
+  .hero__reels:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .hero__card {
+    flex: 0 0 var(--card);
+    scroll-snap-align: center;
+    transform: scale(0.86);
+    transform-origin: center 40%;
+    opacity: 0.5;
+    transition:
+      transform 350ms var(--ease),
+      opacity 350ms var(--ease);
+  }
+
+  .hero__card.is-active {
+    transform: none;
+    opacity: 1;
+  }
+
+  .hero__dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+
+  .hero__dots span {
+    width: var(--s-6);
+    height: 3px;
+    border-radius: 2px;
+    background: var(--text);
+    opacity: 0.25;
+    transform: scaleX(0.4);
+    transition:
+      transform 350ms var(--ease),
+      opacity 350ms var(--ease);
+  }
+
+  .hero__dots span.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__card,
+    .hero__dots span {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 72rem) {
     .hero {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: var(--s-16);
       padding-block: var(--s-16) var(--s-24);
     }
@@ -149,13 +261,45 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
       padding-top: var(--s-16);
     }
 
+    /* Wide screens have room for all three at once: the most-watched clip stands in the
+       middle at one and a half times the size, the other two flank it, centred on it. */
     .hero__reels {
-      gap: var(--s-6);
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      align-items: start;
+      gap: var(--s-4);
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
     }
 
-    .hero__side {
-      gap: var(--s-6);
-      padding-top: var(--s-24);
+    .hero__card,
+    .hero__card.is-active {
+      transform: none;
+      opacity: 1;
+    }
+
+    .hero__card {
+      grid-row: 1;
+      /* Drops a flanking frame so its middle lines up with the middle of the lead frame. */
+      padding-top: 44.4%;
+    }
+
+    .hero__card:nth-child(2) {
+      grid-column: 1;
+    }
+
+    .hero__card:nth-child(3) {
+      grid-column: 3;
+    }
+
+    .hero__card--lead {
+      grid-column: 2;
+      padding-top: 0;
+    }
+
+    .hero__dots {
+      display: none;
     }
   }
 
