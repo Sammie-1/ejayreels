@@ -94,6 +94,8 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
 </Base>
 
 <script>
+  import { enhance } from '../scripts/pick';
+
   document.addEventListener('astro:page-load', () => {
   const form = document.getElementById('brief') as HTMLFormElement | null;
   if (!form || form.dataset.ready) return;
@@ -110,6 +112,10 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
   if (wanted && [...(field('service') as HTMLSelectElement).options].some((o) => o.value === wanted)) {
     field('service').value = wanted;
   }
+
+  // Dropdowns drawn in the site's style. The real selects stay underneath as the form's values.
+  const picks = new Map<string, HTMLButtonElement>();
+  form.querySelectorAll('select').forEach((select) => picks.set(select.name, enhance(select)));
 
   // The earliest date offered is today.
   const today = new Date();
@@ -140,8 +146,9 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
     const error = document.getElementById(`${name}-error`)!;
     const ok = input.value.trim() !== '';
     error.hidden = ok;
-    input.setAttribute('aria-invalid', String(!ok));
-    input.setAttribute('aria-errormessage', `${name}-error`);
+    const control = picks.get(name) ?? input;
+    control.setAttribute('aria-invalid', String(!ok));
+    control.setAttribute('aria-errormessage', `${name}-error`);
     return ok;
   }
 
@@ -163,7 +170,7 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
     event.preventDefault();
     const failed = required.filter((name) => !check(name));
     if (failed.length) {
-      field(failed[0]).focus();
+      (picks.get(failed[0]) ?? field(failed[0])).focus();
       return;
     }
     const label = send.textContent;
@@ -327,6 +334,141 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
       position: sticky;
       top: var(--s-24);
       align-self: start;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Dropdowns (built by src/scripts/pick.ts). The closed field matches the text inputs; the
+     list opens as a panel under it. */
+  .pick {
+    position: relative;
+  }
+
+  .pick__native {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pick__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  .pick__button:hover {
+    border-color: var(--text-muted);
+  }
+
+  .pick__button:focus-visible,
+  .pick.is-open .pick__button {
+    border-color: var(--text);
+  }
+
+  .pick__button.is-placeholder .pick__value {
+    color: var(--text-muted);
+  }
+
+  .pick__button[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .pick__chevron {
+    display: grid;
+    flex: none;
+    color: var(--text-muted);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .pick.is-open .pick__chevron {
+    transform: rotate(180deg);
+    color: var(--text);
+  }
+
+  .pick__list {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + var(--s-2));
+    left: 0;
+    right: 0;
+    max-height: min(27rem, 60vh);
+    margin: 0;
+    padding: var(--s-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--text);
+    border-radius: var(--r-control);
+    background: var(--surface-raised);
+    list-style: none;
+    transform-origin: top;
+    animation: pick-in 160ms var(--ease);
+  }
+
+  .pick__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: 2.75rem;
+    max-width: none;
+    padding: var(--s-2) var(--s-3);
+    border-radius: calc(var(--r-control) - 2px);
+    cursor: pointer;
+  }
+
+  .pick__option.is-placeholder {
+    color: var(--text-muted);
+  }
+
+  .pick__option.is-active {
+    background: var(--surface);
+  }
+
+  .pick__option[aria-selected='true'] {
+    font-weight: 700;
+  }
+
+  /* A tick marks the current choice. */
+  .pick__option[aria-selected='true']::after {
+    content: '';
+    flex: none;
+    width: 0.4rem;
+    height: 0.75rem;
+    margin-right: var(--s-2);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  @keyframes pick-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pick__button,
+    .pick__chevron {
+      transition: none;
+    }
+
+    .pick__list {
+      animation: none;
     }
   }
 </style>
