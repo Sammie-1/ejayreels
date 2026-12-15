@@ -27,8 +27,8 @@ export const clips: Clip[] = ([
   { id: '7700547639716154644', title: 'Zlatan and Davita’s first dance', category: 'Celebrity weddings', views: '131,300' },
   { id: '7564723934340418823', title: 'FGGC Oyo class of ’95 at their 30th anniversary', category: 'School and reunions', views: '84,500' },
   { id: '7525035460146564358', title: 'Ojúde Aláṣà with LAUTECH Anatomy class of ’25', category: 'School and reunions', views: '45,900' },
-  { id: '7552064261455973650', title: 'Deyemi Okanlawon walks in on the prep shoot', category: 'Weddings', views: '40,400' },
   { id: '7522785844206275845', title: 'Jersey day with LAUTECH Anatomy class of ’25', category: 'School and reunions', views: '23,400' },
+  { id: '7699747771892452614', title: 'From Miss to Mrs: the bride and her girls', category: 'Weddings', views: '16,400' },
   { id: '7637338093913263381', title: 'Peace and Olumide’s civil wedding', category: 'Weddings', views: '9,884' },
 ] as Clip[]).map((clip) => ({ ...clip, file: `/clips/${clip.id}.mp4` }));
 
