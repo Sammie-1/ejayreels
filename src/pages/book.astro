@@ -4,6 +4,17 @@ import { consultation, services, site } from '../data/site';
 
 const options = [...services.map((s) => ({ slug: s.slug, name: s.name, brief: s.brief })), consultation];
 const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to ₦500,000', 'Over ₦500,000'];
+// Hours bands from the client, with 6 to 8 added at their request so there is no gap.
+const hours = ['1 to 4 hours', '4 to 6 hours', '6 to 8 hours', '8 to 10 hours'];
+// Events run from a single day to a full week. Exact counts let the form work out the last day.
+const lengths = [
+  { value: '1', label: 'One day' },
+  { value: '2', label: 'Two days' },
+  { value: '3', label: 'Three days' },
+  { value: '4-6', label: 'Four to six days' },
+  { value: '7', label: 'A full week' },
+  { value: '8+', label: 'More than a week' },
+];
 ---
 
 <Base
@@ -31,11 +42,22 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
 
       <div class="field-row">
         <div class="field">
-          <label for="date">Event date</label>
+          <label for="date" id="date-label">Event date</label>
           <input id="date" name="date" type="date" required aria-describedby="date-hint" />
-          <p class="hint small muted" id="date-hint">For two-day weddings, give the first day here.</p>
+          <p class="hint small muted" id="date-hint">For an event over several days, give the first day.</p>
           <p class="error" id="date-error" hidden>Add the event date. A rough date is fine.</p>
         </div>
+
+        <div class="field">
+          <label for="days">How many days?</label>
+          <select id="days" name="days" aria-describedby="days-hint">
+            {lengths.map((l) => <option value={l.value}>{l.label}</option>)}
+          </select>
+          <p class="hint small muted" id="days-hint">Traditional and white wedding on separate days count as two.</p>
+        </div>
+      </div>
+
+      <div class="field-row">
 
         <div class="field">
           <label for="city">City</label>
@@ -45,6 +67,14 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
             <option>Somewhere else</option>
           </select>
           <p class="error" id="city-error" hidden>Choose the city, or “Somewhere else”.</p>
+        </div>
+
+        <div class="field">
+          <label for="hours" id="hours-label">Hours of coverage <span class="muted">(optional)</span></label>
+          <select id="hours" name="hours">
+            <option value="">Not sure yet</option>
+            {hours.map((h) => <option>{h}</option>)}
+          </select>
         </div>
       </div>
 
@@ -64,7 +94,7 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
       <div class="field">
         <label for="notes">Anything else? <span class="muted">(optional)</span></label>
         <textarea id="notes" name="notes" rows="3" aria-describedby="notes-hint"></textarea>
-        <p class="hint small muted" id="notes-hint">A second date, guest count, moments you want filmed.</p>
+        <p class="hint small muted" id="notes-hint">Guest count, moments you want filmed, what happens on each day.</p>
       </div>
 
       <div class="field">
@@ -126,13 +156,41 @@ const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to 
     return new Date(y, m - 1, d).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  // The last day, when the number of days is exact ("4-6" and "8+" are not).
+  function lastDay(first: string, days: string) {
+    if (!/^\d+$/.test(days)) return '';
+    const [y, m, d] = first.split('-').map(Number);
+    const end = new Date(y, m - 1, d + Number(days) - 1);
+    return `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+  }
+
+  // With more than one day, the date field asks for the first day and hours are per day.
+  const dateLabel = document.getElementById('date-label')!;
+  const hoursLabel = document.getElementById('hours-label')!;
+  const relabel = () => {
+    const many = field('days').value !== '1';
+    dateLabel.textContent = many ? 'First day' : 'Event date';
+    hoursLabel.firstChild!.textContent = many ? 'Hours each day ' : 'Hours of coverage ';
+  };
+  field('days').addEventListener('change', relabel);
+  relabel();
+
   function message() {
     const service = field('service') as HTMLSelectElement;
     const chosen = service.selectedOptions[0];
     const consult = service.value === 'consultation';
     const lines = [consult ? 'Hi EJAYreels, I’d like a free consultation call.' : 'Hi EJAYreels, I’d like a quote.'];
     if (service.value && !consult) lines.push(`Event: ${chosen.dataset.brief}`);
-    if (field('date').value) lines.push(`Date: ${niceDate(field('date').value)}`);
+    const days = field('days').value;
+    const many = days !== '1';
+    const length = (field('days') as HTMLSelectElement).selectedOptions[0].textContent!.toLowerCase();
+    if (field('date').value) {
+      const last = lastDay(field('date').value, days);
+      if (!many) lines.push(`Date: ${niceDate(field('date').value)}`);
+      else if (last) lines.push(`Dates: ${niceDate(field('date').value)} to ${niceDate(last)} (${length})`);
+      else lines.push(`Dates: ${length}, starting ${niceDate(field('date').value)}`);
+    } else if (many) lines.push(`Length: ${length}`);
+    if (field('hours').value) lines.push(`Coverage: ${field('hours').value}${many ? ' each day' : ''}`);
     if (field('city').value) lines.push(`City: ${field('city').value}`);
     if (field('venue').value.trim()) lines.push(`Venue: ${field('venue').value.trim()}`);
     if (field('budget').value) lines.push(`Budget: ${field('budget').value}`);
