@@ -37,7 +37,7 @@ const lengths = [
           <option value="">Choose one</option>
           {options.map((o) => <option value={o.slug} data-brief={o.brief}>{o.name}</option>)}
         </select>
-        <p class="error" id="service-error" hidden>Choose the kind of event, or a consultation call.</p>
+        <p class="error" id="service-error" hidden>Let us know what you’d like filmed.</p>
       </div>
 
       <div class="field-row">
@@ -45,7 +45,7 @@ const lengths = [
           <label for="date" id="date-label">Event date</label>
           <input id="date" name="date" type="date" required aria-describedby="date-hint" />
           <p class="hint small muted" id="date-hint">For an event over several days, give the first day.</p>
-          <p class="error" id="date-error" hidden>Add the event date. A rough date is fine.</p>
+          <p class="error" id="date-error" hidden>When is it? A rough date is fine.</p>
         </div>
 
         <div class="field">
@@ -66,7 +66,7 @@ const lengths = [
             {site.cities.map((c) => <option>{c}</option>)}
             <option>Somewhere else</option>
           </select>
-          <p class="error" id="city-error" hidden>Choose the city, or “Somewhere else”.</p>
+          <p class="error" id="city-error" hidden>Which city is it in?</p>
         </div>
 
         <div class="field">
@@ -100,11 +100,12 @@ const lengths = [
       <div class="field">
         <label for="name">Your name</label>
         <input id="name" name="name" type="text" autocomplete="name" required />
-        <p class="error" id="name-error" hidden>Add your name so the team knows who is writing.</p>
+        <p class="error" id="name-error" hidden>Who should we reply to?</p>
       </div>
 
       <div class="form__send">
         <button class="btn btn--primary" type="submit" id="send">Open WhatsApp with my brief</button>
+        <p class="small form__left" id="left" role="status"></p>
         <p class="small muted" id="sent" role="status"></p>
         <p class="small terms">
           Sending this brief asks for a quote. It does not book the date. A booking is confirmed only after the
@@ -221,12 +222,34 @@ const lengths = [
   };
   form.addEventListener('input', update);
   form.addEventListener('change', update);
-  required.forEach((name) => field(name).addEventListener('blur', () => check(name)));
+  // Prompts appear only after a first try at sending, never while someone is still filling the
+  // form in. From then on each one clears the moment its field is answered.
+  const left = document.getElementById('left')!;
+  const names: Record<string, string> = { service: 'what you need', date: 'the date', city: 'the city', name: 'your name' };
+  let tried = false;
+  const remaining = () => {
+    const missing = required.filter((name) => field(name).value.trim() === '');
+    const list = missing.map((name) => names[name]);
+    left.textContent = !missing.length
+      ? ''
+      : `Just ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]} left, then you’re set.`;
+  };
+  const recheck = (name: string) => {
+    if (!tried) return;
+    check(name);
+    remaining();
+  };
+  required.forEach((name) => {
+    field(name).addEventListener('input', () => recheck(name));
+    field(name).addEventListener('change', () => recheck(name));
+  });
   update();
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    tried = true;
     const failed = required.filter((name) => !check(name));
+    remaining();
     if (failed.length) {
       (picks.get(failed[0]) ?? field(failed[0])).focus();
       return;
@@ -323,14 +346,56 @@ const lengths = [
     resize: vertical;
   }
 
+  /* A short prompt under the field: a small mark, then the question in plain words. */
   .error {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
     color: var(--danger);
     font-size: var(--t-sm);
+    animation: prompt-in 200ms var(--ease);
+  }
+
+  .error[hidden] {
+    display: none;
   }
 
   .error::before {
-    content: 'Fix this: ';
+    content: '!';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--danger);
+    color: var(--surface-raised);
+    font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1;
+    transform: translateY(1px);
+  }
+
+  .form__left {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .form__left:empty {
+    display: none;
+  }
+
+  @keyframes prompt-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .error {
+      animation: none;
+    }
   }
 
   .terms {
