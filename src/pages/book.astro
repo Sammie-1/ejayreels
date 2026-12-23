@@ -176,7 +176,13 @@ const lengths = [
 
   // The earliest date offered is today.
   const today = new Date();
-  field('date').setAttribute('min', new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  const earliest = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  field('date').setAttribute('min', earliest);
+  // Some phone pickers ignore that limit, and a date can be typed, so the form checks it too.
+  const past = () => field('date').value !== '' && field('date').value < earliest;
+  const dateError = document.getElementById('date-error')!;
+  const dateAsk = dateError.textContent!;
+  const datePast = 'That day has already passed. Pick today or a later date.';
 
   function niceDate(value: string) {
     const [y, m, d] = value.split('-').map(Number);
@@ -211,7 +217,7 @@ const lengths = [
     const days = field('days').value;
     const many = days !== '1';
     const length = (field('days') as HTMLSelectElement).selectedOptions[0].textContent!.toLowerCase();
-    if (field('date').value) {
+    if (field('date').value && !past()) {
       const last = lastDay(field('date').value, days);
       if (!many) lines.push(`Date: ${niceDate(field('date').value)}`);
       else if (last) lines.push(`Dates: ${niceDate(field('date').value)} to ${niceDate(last)} (${length})`);
@@ -230,7 +236,9 @@ const lengths = [
 
   function check(name: string) {
     const error = document.getElementById(`${name}-error`)!;
-    const ok = filled(name) || !needed().includes(name);
+    const late = name === 'date' && past();
+    if (name === 'date') error.textContent = late ? datePast : dateAsk;
+    const ok = !late && (filled(name) || !needed().includes(name));
     error.hidden = ok;
     const target = name === 'deliverables' ? group : control(name);
     target.setAttribute('aria-invalid', String(!ok));
@@ -255,7 +263,7 @@ const lengths = [
   const names: Record<string, string> = { service: 'what you need', date: 'the date', city: 'the city', hours: 'the hours', deliverables: 'the deliverables', name: 'your name' };
   let tried = false;
   const remaining = () => {
-    const missing = needed().filter((name) => !filled(name));
+    const missing = needed().filter((name) => !filled(name) || (name === 'date' && past()));
     const list = missing.map((name) => names[name]);
     left.textContent = !missing.length
       ? ''
@@ -271,6 +279,19 @@ const lengths = [
     field(name).addEventListener('change', () => recheck(name));
   });
   boxes.forEach((box) => box.addEventListener('change', () => recheck('deliverables')));
+  // A past date is flagged as soon as the field is left, without waiting for a send, and the
+  // flag clears once the date is put right.
+  field('date').addEventListener('blur', () => {
+    if (past()) check('date');
+  });
+  field('date').addEventListener('input', () => {
+    if (tried || past() || dateError.textContent !== datePast) return;
+    if (filled('date')) check('date');
+    else {
+      dateError.hidden = true;
+      field('date').setAttribute('aria-invalid', 'false');
+    }
+  });
   // Switching to or from a consultation call changes what is needed.
   field('service').addEventListener('change', () => forQuote.forEach(recheck));
   update();
