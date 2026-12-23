@@ -4,8 +4,10 @@ import { consultation, services, site } from '../data/site';
 
 const options = [...services.map((s) => ({ slug: s.slug, name: s.name, brief: s.brief })), consultation];
 const budgets = ['Under ₦100,000', '₦100,000 to ₦250,000', '₦250,000 to ₦500,000', 'Over ₦500,000'];
-// Hours bands from the client, with 6 to 8 added at their request so there is no gap.
-const hours = ['1 to 4 hours', '4 to 6 hours', '6 to 8 hours', '8 to 10 hours'];
+// Hours bands exactly as the client listed them (23 Dec 2026). There is no 6 to 8 band.
+const hours = ['1 to 4 hours', '4 to 6 hours', '8 to 10 hours'];
+// What the client can ask to get back. They may pick several.
+const deliverables = ['Event highlights', 'Short-form reels', 'Transitions', 'Behind the scenes'];
 // Events run from a single day to a full week. Exact counts let the form work out the last day.
 const lengths = [
   { value: '1', label: 'One day' },
@@ -70,13 +72,29 @@ const lengths = [
         </div>
 
         <div class="field">
-          <label for="hours" id="hours-label">Hours of coverage <span class="muted">(optional)</span></label>
-          <select id="hours" name="hours">
-            <option value="">Not sure yet</option>
+          <label for="hours" id="hours-label">Hours of coverage</label>
+          <select id="hours" name="hours" required>
+            <option value="">Choose one</option>
             {hours.map((h) => <option>{h}</option>)}
           </select>
+          <p class="error" id="hours-error" hidden>How long should we film for?</p>
         </div>
       </div>
+
+      <fieldset class="field choices" id="deliverables">
+        <legend>Deliverables</legend>
+        <p class="hint small muted" id="deliverables-hint">What you want back. Pick one or more.</p>
+        <div class="choices__list">
+          {deliverables.map((d) => (
+            <label class="choice">
+              <input type="checkbox" name="deliverables" value={d} aria-describedby="deliverables-hint" />
+              <span class="choice__box" aria-hidden="true"></span>
+              <span>{d}</span>
+            </label>
+          ))}
+        </div>
+        <p class="error" id="deliverables-error" hidden>Pick at least one thing you’d like back.</p>
+      </fieldset>
 
       <div class="field">
         <label for="venue">Venue or area <span class="muted">(optional)</span></label>
@@ -134,7 +152,15 @@ const lengths = [
   const preview = document.getElementById('preview')!;
   const send = document.getElementById('send') as HTMLButtonElement;
   const sent = document.getElementById('sent')!;
-  const required = ['service', 'date', 'city', 'name'];
+  // A consultation call needs no hours or deliverables yet; every quote does.
+  const always = ['service', 'date', 'city', 'name'];
+  const forQuote = ['hours', 'deliverables'];
+  const order = ['service', 'date', 'city', 'hours', 'deliverables', 'name'];
+  const needed = () => order.filter((name) => always.includes(name) || field('service').value !== 'consultation');
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="deliverables"]')];
+  const group = document.getElementById('deliverables')!;
+  const filled = (name: string) => (name === 'deliverables' ? boxes.some((box) => box.checked) : field(name).value.trim() !== '');
+  const control = (name: string): HTMLElement => (name === 'deliverables' ? boxes[0] : (picks.get(name) ?? field(name)));
 
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
 
@@ -171,7 +197,7 @@ const lengths = [
   const relabel = () => {
     const many = field('days').value !== '1';
     dateLabel.textContent = many ? 'First day' : 'Event date';
-    hoursLabel.firstChild!.textContent = many ? 'Hours each day ' : 'Hours of coverage ';
+    hoursLabel.textContent = many ? 'Hours each day' : 'Hours of coverage';
   };
   field('days').addEventListener('change', relabel);
   relabel();
@@ -191,8 +217,10 @@ const lengths = [
       else if (last) lines.push(`Dates: ${niceDate(field('date').value)} to ${niceDate(last)} (${length})`);
       else lines.push(`Dates: ${length}, starting ${niceDate(field('date').value)}`);
     } else if (many) lines.push(`Length: ${length}`);
-    if (field('hours').value) lines.push(`Coverage: ${field('hours').value}${many ? ' each day' : ''}`);
     if (field('city').value) lines.push(`City: ${field('city').value}`);
+    if (field('hours').value) lines.push(`Coverage: ${field('hours').value}${many ? ' each day' : ''}`);
+    const wanted = [...form.querySelectorAll<HTMLInputElement>('input[name="deliverables"]:checked')].map((box) => box.value);
+    if (wanted.length) lines.push(`Deliverables: ${wanted.join(', ')}`);
     if (field('venue').value.trim()) lines.push(`Venue: ${field('venue').value.trim()}`);
     if (field('budget').value) lines.push(`Budget: ${field('budget').value}`);
     if (field('notes').value.trim()) lines.push(`Notes: ${field('notes').value.trim()}`);
@@ -201,13 +229,12 @@ const lengths = [
   }
 
   function check(name: string) {
-    const input = field(name);
     const error = document.getElementById(`${name}-error`)!;
-    const ok = input.value.trim() !== '';
+    const ok = filled(name) || !needed().includes(name);
     error.hidden = ok;
-    const control = picks.get(name) ?? input;
-    control.setAttribute('aria-invalid', String(!ok));
-    control.setAttribute('aria-errormessage', `${name}-error`);
+    const target = name === 'deliverables' ? group : control(name);
+    target.setAttribute('aria-invalid', String(!ok));
+    if (name !== 'deliverables') target.setAttribute('aria-errormessage', `${name}-error`);
     return ok;
   }
 
@@ -225,10 +252,10 @@ const lengths = [
   // Prompts appear only after a first try at sending, never while someone is still filling the
   // form in. From then on each one clears the moment its field is answered.
   const left = document.getElementById('left')!;
-  const names: Record<string, string> = { service: 'what you need', date: 'the date', city: 'the city', name: 'your name' };
+  const names: Record<string, string> = { service: 'what you need', date: 'the date', city: 'the city', hours: 'the hours', deliverables: 'the deliverables', name: 'your name' };
   let tried = false;
   const remaining = () => {
-    const missing = required.filter((name) => field(name).value.trim() === '');
+    const missing = needed().filter((name) => !filled(name));
     const list = missing.map((name) => names[name]);
     left.textContent = !missing.length
       ? ''
@@ -239,19 +266,22 @@ const lengths = [
     check(name);
     remaining();
   };
-  required.forEach((name) => {
+  [...always, 'hours'].forEach((name) => {
     field(name).addEventListener('input', () => recheck(name));
     field(name).addEventListener('change', () => recheck(name));
   });
+  boxes.forEach((box) => box.addEventListener('change', () => recheck('deliverables')));
+  // Switching to or from a consultation call changes what is needed.
+  field('service').addEventListener('change', () => forQuote.forEach(recheck));
   update();
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     tried = true;
-    const failed = required.filter((name) => !check(name));
+    const failed = order.filter((name) => !check(name));
     remaining();
     if (failed.length) {
-      (picks.get(failed[0]) ?? field(failed[0])).focus();
+      control(failed[0]).focus();
       return;
     }
     const label = send.textContent;
@@ -302,8 +332,126 @@ const lengths = [
     font-weight: 700;
   }
 
-  label .muted {
+  label .muted,
+  legend .muted {
     font-weight: 400;
+  }
+
+  /* Deliverables: a set of tick boxes drawn as chips, so several can be chosen. */
+  .choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choices legend {
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .choices .hint {
+    margin-top: var(--s-2);
+  }
+
+  .choices__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 3rem;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--surface-raised);
+    font-weight: 400;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      border-color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+  }
+
+  .choice:hover {
+    border-color: var(--text-muted);
+  }
+
+  .choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .choice__box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 4px;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+
+  .choice__box::after {
+    content: '';
+    width: 0.3rem;
+    height: 0.6rem;
+    border: solid var(--surface-raised);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg) scale(0);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .choice:has(input:checked) {
+    border-color: var(--text);
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  .choice:has(input:checked) .choice__box {
+    border-color: var(--text);
+    background: var(--text);
+  }
+
+  .choice:has(input:checked) .choice__box::after {
+    transform: translateY(-1px) rotate(45deg) scale(1);
+  }
+
+  .choices[aria-invalid='true'] .choice {
+    border-color: var(--danger);
+  }
+
+  .choices .error {
+    margin-top: var(--s-3);
+  }
+
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .choice,
+    .choice__box,
+    .choice__box::after {
+      transition: none;
+    }
   }
 
   input,
