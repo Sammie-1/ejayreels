@@ -33,12 +33,14 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
 
     <div class="hero__stage enter" style="--i:2">
       <div class="hero__reels" data-slider tabindex="0" role="group" aria-label="Most-watched clips. Swipe to see more.">
+        <div class="hero__card" data-card><Clip clip={heroSide[0]} /></div>
         <div class="hero__card hero__card--lead is-active" data-card><Clip clip={lead} eager /></div>
-        {heroSide.map((clip) => <div class="hero__card" data-card><Clip clip={clip} /></div>)}
+        <div class="hero__card" data-card><Clip clip={heroSide[1]} /></div>
       </div>
       <div class="hero__dots" aria-hidden="true">
+        <span></span>
         <span class="is-active"></span>
-        {heroSide.map(() => <span></span>)}
+        <span></span>
       </div>
     </div>
   </section>
@@ -217,6 +219,11 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
 
     if (slider.dataset.ready) return;
     slider.dataset.ready = 'true';
+    // Open on the middle clip, so there is one to swipe to on either side.
+    const middle = slider.querySelector<HTMLElement>('.hero__card--lead');
+    if (middle && sliding()) {
+      slider.scrollLeft = middle.offsetLeft - slider.offsetLeft - (slider.clientWidth - middle.offsetWidth) / 2;
+    }
     slider.addEventListener(
       'click',
       (event) => {
@@ -378,6 +385,11 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
       opacity 350ms var(--ease);
   }
 
+  /* The slider opens on the most-watched clip, in the middle, with a clip either side of it. */
+  .hero__card--lead {
+    scroll-initial-target: nearest;
+  }
+
   .hero__card.is-active {
     transform: none;
     opacity: 1;
@@ -449,7 +461,7 @@ const watched = [byId('7700547639716154644'), byId('7564723934340418823'), byId(
       padding-top: 44.4%;
     }
 
-    .hero__card:nth-child(2) {
+    .hero__card:nth-child(1) {
       grid-column: 1;
     }
 
